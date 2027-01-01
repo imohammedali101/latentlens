@@ -1,0 +1,11 @@
+\subsection{How does $\beta$ trade reconstruction against KL?}
+We train 16-dimensional models with $\beta\in\{0.5,1,4\}$ and find that a larger $\beta$ lowers the KL term at
+the price of blurrier reconstructions. From $\beta=0.5$ to $\beta=4$, mean $K$ falls from 21.5 to
+6.7 nats and mean $R$ rises from 215.3 to 238.0, in the same direction on both seeds (Table~\ref{tab:models}).
+A larger $\beta$ makes information in the code more expensive, so the encoder sends less of it and the decoder
+draws less detail (Figure~\ref{fig:a}). The negative ELBO, $R+K$, is lowest at $\beta=1$.
+\begin{figure}[H]\centering
+\includegraphics{../results/figures/10-release/paper_beta.png}
+\caption{Raising $\beta$ removes detail. At $\beta=4$, edges and handles soften. Among the images
+decoded from random codes, $\beta=0.5$ produces more broken shapes. Seed 1628.}\label{fig:a}
+\end{figure}

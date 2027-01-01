@@ -1,0 +1,27 @@
+Figure~\ref{fig:arch} shows the architecture. The \emph{encoder} turns an image $x$ into a
+mean $\mu$ and a log-variance $\ell$, each with 2 or 16 entries. It has two $4\times4$ convolutions with
+stride 2 (32 and 64 channels), a 256-unit layer and two linear heads. The \emph{decoder} mirrors it and turns a
+code $z$ back into an image $y$.
+\begin{figure}[htbp]\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=5mm and 4mm, >={Stealth},
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, inner sep=3pt}]
+\node[box] (x) {image $x$\\$28{\times}28$};
+\node[box, right=of x] (enc) {encoder\\2 conv, 256};
+\node[box, right=of enc] (mu) {$\mu,\ \ell$\\2 or 16 each};
+\node[box, right=of mu] (z) {$z=\mu+e^{\ell/2}\odot\epsilon$};
+\node[box, right=of z] (dec) {decoder\\256, 2 deconv};
+\node[box, right=of dec] (y) {output $y$\\$28{\times}28$};
+\node[box, below=of mu] (k) {KL term $K$};
+\node[box, below=of y] (r) {error $R$};
+\node[box, below=of z, xshift=8mm] (l) {loss $R+\beta K$};
+\draw[->] (x) -- (enc); \draw[->] (enc) -- (mu); \draw[->] (mu) -- (z); \draw[->] (z) -- (dec);
+\draw[->] (dec) -- (y); \draw[->] (mu) -- (k); \draw[->] (y) -- (r); \draw[->] (k) -- (l); \draw[->] (r) -- (l);
+\end{tikzpicture}
+\caption{One network gives both the reconstruction and the search code. The input $x$ is also the
+target in $R$. Search uses only the encoder mean $\mu$.}\label{fig:arch}
+\end{figure}
+
+For retrieval, we encode the 55{,}000 clean training images once. A query is encoded in the same way and
+compared by Euclidean distance between means. The five nearest catalogue items are returned, with ties broken by
+catalogue ID. \emph{Precision@5} is the fraction of those five that share the query's class. Labels are used
+only for scoring and for plot colours.

@@ -1,0 +1,11 @@
+\subsection{What happens without the KL term?}\label{sec:e}
+Without the KL term the model still reconstructs well but can no longer generate. At $\beta=0$, $R$
+improves to about 209 nats, but $K$ grows to 270--297 (Table~\ref{tab:models}). The encoder places its codes
+where the prior has little probability, so a random draw from the prior decodes to smears
+(Figure~\ref{fig:e}). The result behaves as an autoencoder with sampling noise rather than as a generative
+model. We excluded it from model selection in advance.
+\begin{figure}[H]\centering
+\includegraphics{../results/figures/10-release/paper_kl_off.png}
+\caption{Good reconstructions do not imply good samples. Row 2 rebuilds the inputs well at $\beta=0$;
+the last two rows decode the same random codes with and without the KL term. Seed 1628.}\label{fig:e}
+\end{figure}

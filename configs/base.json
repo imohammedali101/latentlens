@@ -1,0 +1,29 @@
+{
+  "split_seed": 1628,
+  "train_seeds": [1628, 1629],
+  "latent_small": 2,
+  "latent_large": 16,
+  "sweep_betas": [0.5, 1.0, 4.0],
+  "baseline_beta": 1.0,
+  "likelihood": "bernoulli",
+  "epochs": 30,
+  "lr": 0.001,
+  "batch_size": 128,
+  "eval_seed": 1628,
+  "top_k": 5,
+  "timing_warmup": 20,
+  "timing_queries": 200,
+  "data_root": "data",
+  "results_root": "results",
+  "artifacts_root": "artifacts",
+  "train_limit": null,
+  "val_limit": null,
+  "quick": {
+    "epochs": 2,
+    "train_limit": 6000,
+    "val_limit": 500,
+    "timing_queries": 50,
+    "results_root": "results/quick",
+    "artifacts_root": "artifacts/quick"
+  }
+}

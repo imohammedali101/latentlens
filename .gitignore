@@ -1,0 +1,11 @@
+.venv/
+*.aux
+*.log
+*.out
+*.blg
+*.bbl
+data/
+artifacts/
+__pycache__/
+*.pt
+*.npz

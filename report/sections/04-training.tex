@@ -1,0 +1,15 @@
+To train the model, we split the 60{,}000 training images with seed 1628 into 55{,}000 for training and 5{,}000
+for validation. The 10{,}000 test images are kept for final scoring. Pixels are scaled to $[0,1]$.
+
+All compared runs share one training protocol. Each run uses Adam with learning rate 0.001, batch size 128 and 30
+epochs, and keeps the last epoch. Seeds 1628 and 1629 change initialisation, shuffling and noise, but never the
+split. We compare latent sizes 2 and 16 and
+$\beta\in\{0.5,1,4\}$. Every epoch logs the loss, $R$, $K$ and each $K_j$ on training and validation data.
+Automated tests check that the KL is zero at the prior, that output shapes hold for a short batch, and that
+repeating a seed gives the same first-epoch loss.
+
+\subsection{Computing resources}\label{sec:resources}
+All experiments ran on one desktop computer with an Intel Core i7-14700K processor (28 threads) and an NVIDIA
+GeForce RTX 4080 SUPER (16\,GB), under Linux on WSL2 with 49\,GiB of memory available, using Python 3.14 and
+PyTorch 2.14.1. Each of the 12 training runs took about 31 to 41\,s. We did not time the pipeline on a CPU alone
+or on a cloud machine.

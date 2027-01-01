@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+method & group & queries & hidden share & clean & masked & drop (pts) \\
+\midrule
+Raw pixels & low coverage & 1250 & 0.34 & 0.782 & 0.610 & 17.2 \\
+\midrule
+Raw pixels & other & 3750 & 0.47 & 0.835 & 0.556 & 27.9 \\
+\midrule
+PCA, 16D & low coverage & 1250 & 0.34 & 0.768 & 0.481 & 28.7 \\
+\midrule
+PCA, 16D & other & 3750 & 0.47 & 0.808 & 0.448 & 36.0 \\
+\midrule
+VAE, 16D, $\beta{=}4$ & low coverage & 1250 & 0.34 & 0.736 & 0.431 & 30.5 \\
+\midrule
+VAE, 16D, $\beta{=}4$ & other & 3750 & 0.47 & 0.780 & 0.397 & 38.3 \\
+\bottomrule
+\end{tabular}

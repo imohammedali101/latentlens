@@ -1,0 +1,10 @@
+\section{Ethical considerations}\label{sec:ethics}
+Fashion-MNIST has 60{,}000 training and 10{,}000 test grayscale images of size $28\times28$, balanced across ten
+clothing classes. Zalando Research built it from Zalando product photographs and released it under the MIT
+licence \citep{xiao2017}. It shows garments, shoes and bags, not identified people, but it covers a single
+retailer's catalogue on a plain background, so results may not transfer elsewhere \citep{gebru2018}.
+
+A class match is not a product match, and presenting it as verified identity, for example to suggest that a
+listing is genuine, would mislead. Errors are also uneven: retrieval of masked ankle boots fails badly. We
+therefore report per-class scores, limit our conclusions to this dataset and mask, and advise that a person
+review low-confidence results in any deployment.

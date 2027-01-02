@@ -1,0 +1,279 @@
+% Mathematical derivation section for the VAE project.
+% Include in the main IEEE-style report using:
+% \input{docs/derivation/01-mathematical-derivation.tex}
+% Required packages in the main preamble: amsmath, amssymb, mathtools.
+
+\section{Mathematical Derivation}
+\label{sec:mathematical-derivation}
+
+\subsection{Variational Autoencoder Formulation}
+A variational autoencoder (VAE) is a generative model that represents an
+input image $\mathbf{x}$ using a latent random variable $\mathbf{z}$.
+The encoder approximates the posterior distribution of the latent variable
+given the input, while the decoder models the likelihood of reconstructing
+the input from the latent representation. The decoder likelihood is denoted
+by $p_{\theta}(\mathbf{x}\mid\mathbf{z})$, and the encoder defines an
+approximate posterior $q_{\phi}(\mathbf{z}\mid\mathbf{x})$.
+
+The encoder predicts a mean vector $\boldsymbol{\mu}_{\phi}(\mathbf{x})$
+and a log-variance vector
+$\boldsymbol{\ell}_{\phi}(\mathbf{x})=\log\boldsymbol{\sigma}^{2}_{\phi}(\mathbf{x})$.
+The approximate posterior and the latent prior are defined as
+\begin{align}
+q_{\phi}(\mathbf{z}\mid\mathbf{x})
+&=
+\mathcal{N}\!\left(
+\mathbf{z};
+\boldsymbol{\mu}_{\phi}(\mathbf{x}),
+\operatorname{diag}\!\left(\boldsymbol{\sigma}^{2}_{\phi}(\mathbf{x})\right)
+\right), \label{eq:vae-posterior}\\
+p(\mathbf{z})&=\mathcal{N}(\mathbf{0},\mathbf{I}). \label{eq:vae-prior}
+\end{align}
+
+\subsection{Derivation of the Evidence Lower Bound}
+The objective is to maximize the marginal likelihood of an observed input
+$\mathbf{x}$. This likelihood is obtained by integrating over all possible
+latent representations:
+\begin{equation}
+p_{\theta}(\mathbf{x})
+=
+\int p_{\theta}(\mathbf{x},\mathbf{z})\,d\mathbf{z}.
+\label{eq:marginal-likelihood}
+\end{equation}
+Taking the logarithm and multiplying and dividing the integrand by the
+approximate posterior gives
+\begin{align}
+\log p_{\theta}(\mathbf{x})
+&=
+\log\int q_{\phi}(\mathbf{z}\mid\mathbf{x})
+\frac{p_{\theta}(\mathbf{x},\mathbf{z})}
+     {q_{\phi}(\mathbf{z}\mid\mathbf{x})}\,d\mathbf{z} \notag\\
+&=
+\log\mathbb{E}_{q_{\phi}(\mathbf{z}\mid\mathbf{x})}
+\left[
+\frac{p_{\theta}(\mathbf{x},\mathbf{z})}
+     {q_{\phi}(\mathbf{z}\mid\mathbf{x})}
+\right].
+\label{eq:elbo-expectation}
+\end{align}
+Since the logarithm is a concave function, Jensen's inequality states that
+$\log\mathbb{E}[A]\geq\mathbb{E}[\log A]$. Applying this inequality yields
+\begin{align}
+\log p_{\theta}(\mathbf{x})
+&\geq
+\mathbb{E}_{q_{\phi}(\mathbf{z}\mid\mathbf{x})}
+\left[
+\log p_{\theta}(\mathbf{x},\mathbf{z})
+-\log q_{\phi}(\mathbf{z}\mid\mathbf{x})
+\right] \notag\\
+&\equiv \mathcal{L}_{\mathrm{ELBO}}(\mathbf{x}).
+\label{eq:elbo-definition}
+\end{align}
+The joint distribution factorizes as
+$p_{\theta}(\mathbf{x},\mathbf{z})
+=p_{\theta}(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})$.
+Substituting this factorization into (\ref{eq:elbo-definition}) gives
+\begin{align}
+\mathcal{L}_{\mathrm{ELBO}}(\mathbf{x})
+&=
+\mathbb{E}_{q_{\phi}(\mathbf{z}\mid\mathbf{x})}
+\left[
+\log p_{\theta}(\mathbf{x}\mid\mathbf{z})
++\log p(\mathbf{z})
+-\log q_{\phi}(\mathbf{z}\mid\mathbf{x})
+\right] \notag\\
+&=
+\mathbb{E}_{q_{\phi}(\mathbf{z}\mid\mathbf{x})}
+\left[\log p_{\theta}(\mathbf{x}\mid\mathbf{z})\right]
+-
+D_{\mathrm{KL}}\!\left(
+q_{\phi}(\mathbf{z}\mid\mathbf{x})\,\|\,p(\mathbf{z})
+\right).
+\label{eq:elbo-final}
+\end{align}
+Thus, the ELBO consists of a reconstruction-likelihood term and a
+regularization term. The former encourages the decoder to assign high
+likelihood to the observed input, whereas the latter encourages the
+approximate posterior to remain close to the prior.
+
+\subsection{Negative ELBO and the Training Objective}
+Training is commonly expressed as minimization. Negating
+(\ref{eq:elbo-final}) gives the standard VAE objective:
+\begin{equation}
+\mathcal{J}_{\mathrm{VAE}}
+=
+-\mathbb{E}_{q_{\phi}(\mathbf{z}\mid\mathbf{x})}
+\left[\log p_{\theta}(\mathbf{x}\mid\mathbf{z})\right]
++
+D_{\mathrm{KL}}\!\left(
+q_{\phi}(\mathbf{z}\mid\mathbf{x})\,\|\,p(\mathbf{z})
+\right).
+\label{eq:negative-elbo}
+\end{equation}
+Let $R$ denote the reconstruction term and $K$ denote the KL-divergence
+term. The weighted objective used to express their relative contributions
+is
+\begin{equation}
+\boxed{\mathcal{J}=R+\beta K,}
+\label{eq:vae-objective}
+\end{equation}
+where $\beta$ controls the strength of latent regularization. When
+$\beta=1$, (\ref{eq:vae-objective}) is the standard negative ELBO.
+For other values, it is a weighted VAE objective. The exact form of $R$
+depends on the observation likelihood assumed by the decoder. For example,
+a Bernoulli likelihood leads to binary cross-entropy, whereas a Gaussian
+likelihood leads to a Gaussian negative log-likelihood. The reconstruction
+loss in the implementation must be consistent with the decoder output and
+the likelihood assumption.
+
+\subsection{KL Divergence for a One-Dimensional Gaussian}
+Consider an approximate posterior
+$q(z\mid x)=\mathcal{N}(\mu,\sigma^{2})$ and a standard normal prior
+$p(z)=\mathcal{N}(0,1)$. By definition,
+\begin{equation}
+D_{\mathrm{KL}}(q\,\|\,p)
+=
+\mathbb{E}_{q(z\mid x)}
+\left[\log q(z\mid x)-\log p(z)\right].
+\label{eq:kl-definition}
+\end{equation}
+The logarithms of the two probability densities are
+\begin{align}
+\log q(z\mid x)
+&=
+-\frac{1}{2}\log(2\pi\sigma^{2})
+-\frac{(z-\mu)^{2}}{2\sigma^{2}}, \label{eq:log-q}\\
+\log p(z)
+&=
+-\frac{1}{2}\log(2\pi)-\frac{z^{2}}{2}. \label{eq:log-p}
+\end{align}
+Substituting (\ref{eq:log-q}) and (\ref{eq:log-p}) into
+(\ref{eq:kl-definition}) and taking the expectation gives
+\begin{align}
+D_{\mathrm{KL}}(q\,\|\,p)
+&=
+-\frac{1}{2}\log\sigma^{2}
+-\frac{\mathbb{E}_{q}[(z-\mu)^{2}]}{2\sigma^{2}}
++\frac{\mathbb{E}_{q}[z^{2}]}{2}.
+\label{eq:kl-intermediate}
+\end{align}
+For a Gaussian random variable,
+$\mathbb{E}_{q}[(z-\mu)^{2}]=\sigma^{2}$ and
+$\mathbb{E}_{q}[z^{2}]=\sigma^{2}+\mu^{2}$. Therefore,
+\begin{align}
+D_{\mathrm{KL}}(q\,\|\,p)
+&=
+-\frac{1}{2}\log\sigma^{2}
+-\frac{1}{2}
++\frac{1}{2}(\sigma^{2}+\mu^{2}) \notag\\
+&=
+\frac{1}{2}
+\left(\mu^{2}+\sigma^{2}-\log\sigma^{2}-1\right).
+\label{eq:kl-one-dimensional}
+\end{align}
+
+\subsection{Extension to a Multidimensional Diagonal Gaussian}
+For a $d$-dimensional latent variable with a diagonal Gaussian posterior,
+\begin{equation}
+q_{\phi}(\mathbf{z}\mid\mathbf{x})
+=
+\mathcal{N}\!\left(
+\boldsymbol{\mu},
+\operatorname{diag}(\boldsymbol{\sigma}^{2})
+\right),
+\qquad
+p(\mathbf{z})=\mathcal{N}(\mathbf{0},\mathbf{I}).
+\label{eq:multivariate-gaussians}
+\end{equation}
+The KL divergence is the sum of the one-dimensional contributions:
+\begin{equation}
+K
+=
+\frac{1}{2}\sum_{j=1}^{d}
+\left(
+\mu_{j}^{2}+\sigma_{j}^{2}
+-\log\sigma_{j}^{2}-1
+\right).
+\label{eq:kl-multidimensional}
+\end{equation}
+The encoder outputs log-variance
+$\ell_j=\log\sigma_j^{2}$, so that $\sigma_j^{2}=e^{\ell_j}$.
+Consequently, the expression can be written in the form commonly used
+during implementation:
+\begin{equation}
+\boxed{
+K
+=
+-\frac{1}{2}\sum_{j=1}^{d}
+\left(1+\ell_j-\mu_j^{2}-e^{\ell_j}\right).
+}
+\label{eq:kl-log-variance}
+\end{equation}
+The summation is performed over latent dimensions for each input example.
+The resulting per-example KL values are then typically averaged over
+the batch.
+
+\subsection{The Reparameterization Trick}
+A direct sample from $q_{\phi}(\mathbf{z}\mid\mathbf{x})$ depends on the
+encoder parameters, making ordinary backpropagation through the sampling
+operation difficult. The reparameterization trick expresses the sample
+as a differentiable transformation of the encoder outputs and an
+independent random variable. Let
+\begin{equation}
+\boldsymbol{\epsilon}\sim\mathcal{N}(\mathbf{0},\mathbf{I}).
+\label{eq:epsilon}
+\end{equation}
+A sample from the approximate posterior is then obtained as
+\begin{equation}
+\mathbf{z}
+=
+\boldsymbol{\mu}
++
+\boldsymbol{\sigma}\odot\boldsymbol{\epsilon},
+\label{eq:reparameterization}
+\end{equation}
+where $\odot$ denotes element-wise multiplication. Since
+$\boldsymbol{\epsilon}$ has zero mean and identity covariance, this
+transformation has mean $\boldsymbol{\mu}$ and diagonal covariance
+$\operatorname{diag}(\boldsymbol{\sigma}^{2})$, as required.
+
+Using the log-variance output
+$\boldsymbol{\ell}=\log\boldsymbol{\sigma}^{2}$, the sampling equation
+becomes
+\begin{equation}
+\mathbf{z}
+=
+\boldsymbol{\mu}
++
+\exp\!\left(\frac{1}{2}\boldsymbol{\ell}\right)
+\odot\boldsymbol{\epsilon}.
+\label{eq:reparameterization-logvar}
+\end{equation}
+The noise variable is independent of the encoder parameters, and the
+transformation is differentiable. In particular,
+\begin{equation}
+\frac{\partial\mathbf{z}}{\partial\boldsymbol{\mu}}=\mathbf{I},
+\qquad
+\frac{\partial\mathbf{z}}{\partial\boldsymbol{\ell}}
+=
+\frac{1}{2}
+\exp\!\left(\frac{1}{2}\boldsymbol{\ell}\right)
+\odot\boldsymbol{\epsilon},
+\label{eq:reparameterization-gradients}
+\end{equation}
+where the second derivative is understood element-wise. This allows
+gradients from the reconstruction objective to propagate through the
+sampled latent representation and update the encoder parameters.
+
+\subsection{Connection to the Model Architecture}
+For each input image, the encoder produces $\boldsymbol{\mu}$ and
+$\boldsymbol{\ell}$. The reparameterization operation obtains
+$\mathbf{z}$, which is passed to the decoder to generate a reconstruction
+$\mathbf{y}$. The reconstruction term $R$ compares $\mathbf{y}$ with the
+original input $\mathbf{x}$, while the KL term $K$ is calculated directly
+from $\boldsymbol{\mu}$ and $\boldsymbol{\ell}$. These terms are combined
+according to (\ref{eq:vae-objective}). For latent-space retrieval, the
+encoder mean $\boldsymbol{\mu}$ can be used as a deterministic
+representation of an image. Unlike the sampled latent vector
+$\mathbf{z}$, the mean does not introduce sampling variation into
+distance calculations.
